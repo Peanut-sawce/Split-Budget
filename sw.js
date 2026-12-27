@@ -1,4 +1,4 @@
-const CACHE = "split-budget-v2";
+const CACHE = "split-budget-v3";
 const APP_FILES = [
   "./",
   "./index.html",

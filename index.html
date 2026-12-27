@@ -57,6 +57,14 @@ button{border:0;border-radius:10px;padding:12px;min-height:44px;font-weight:700;
 .empty{color:var(--mute);text-align:center;padding:14px 0}
 .foot{display:flex;gap:8px;margin:16px 0 28px}.foot button{flex:1}
 .note{font-size:.8rem;color:var(--mute);text-align:center;margin-bottom:24px}
+.bank-row{display:flex;gap:8px;align-items:center}
+.bank-row input{flex:1}
+.bank-row button{flex:none;width:44px;padding:8px;background:var(--c1);color:#fff}
+.bank-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bank-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 12px;font-size:.85rem}
+.bank-chip button{border:0;background:transparent;color:var(--mute);min-height:32px;padding:4px 8px}
+.bank-name{display:block;font-size:.8rem;color:var(--mute);margin-top:7px}
+.bucket-bank{width:100%;margin-top:10px;font-size:.85rem}
 :focus-visible{outline:3px solid var(--c4);outline-offset:2px}
 </style>
 </head>
@@ -69,6 +77,12 @@ button{border:0;border-radius:10px;padding:12px;min-height:44px;font-weight:700;
  <div class="legend"><span>55 Essentials</span><span>5</span><span>10</span><span>15</span><span>15</span></div>
 </div></header>
 <main><div class="wrap">
+ <h2>Bank accounts</h2>
+ <div class="card">
+  <div class="bank-row"><input id="bankName" type="text" maxlength="40" placeholder="Bank name or account name"><button id="addBank" aria-label="Add bank account">+</button></div>
+  <div class="bank-list" id="bankList"></div>
+ </div>
+ <h2>Budget split and bank</h2>
  <div id="buckets"></div>
  <h2>Add an entry</h2>
  <div class="card"><div class="row">
@@ -89,37 +103,68 @@ const CATS=[
  {id:"debt",name:"Debt repayment",hint:"Loans and anything owed",pct:10,color:"#c4463a"},
  {id:"emg",name:"Emergency savings",hint:"Rainy-day fund",pct:15,color:"#3b72b8"},
  {id:"inv",name:"Long-term investment",hint:"Future wealth and goals",pct:15,color:"#7a5bb5"}];
-const KEY="split-budget-v1";
-let S={months:{}};
-try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+const KEY="split-budget-v2";
+let S={banks:[],bucketBanks:{},months:{}};
+try{
+ const r=localStorage.getItem(KEY)||localStorage.getItem("split-budget-v1");
+ if(r){const saved=JSON.parse(r);S={banks:saved.banks||[],bucketBanks:saved.bucketBanks||{},months:saved.months||{}}}
+}catch(e){}
 const $=id=>document.getElementById(id);
 const nowKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 let cur=nowKey();
 const M=()=>S.months[cur]||(S.months[cur]={income:0,entries:[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>"MWK "+Math.round(n).toLocaleString("en-US");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function used(id){return M().entries.filter(e=>e.cat===id).reduce((a,e)=>a+e.amt,0)}
+function bankName(id){const bank=S.banks.find(b=>b.id===id);return bank?bank.name:"Not assigned"}
+function renderBanks(){
+ $("bankList").innerHTML=S.banks.length?S.banks.map(b=>`<div class="bank-chip"><span>${esc(b.name)}</span><button data-delete-bank="${esc(b.id)}" aria-label="Delete ${esc(b.name)}">×</button></div>`).join(""):"<span class=\"b-hint\">No bank accounts added</span>";
+}
 function render(){
  const m=M();
  $("bar").innerHTML=CATS.map(c=>{const b=m.income*c.pct/100,p=b>0?Math.min(100,used(c.id)/b*100):0;
   return `<div class="seg" style="flex:${c.pct}"><i style="width:${p}%;background:${c.color}"></i></div>`}).join("");
  $("buckets").innerHTML=CATS.map(c=>{
   const b=m.income*c.pct/100,u=used(c.id),left=b-u,p=b>0?Math.min(100,u/b*100):0;
+  const assigned=S.bucketBanks[c.id];
+  const bankOptions=`<option value="">Choose bank…</option>`+S.banks.map(bank=>`<option value="${esc(bank.id)}" ${assigned===bank.id?"selected":""}>${esc(bank.name)}</option>`).join("");
   return `<div class="card"><div class="b-top"><div><div class="b-name">${c.name}</div><div class="b-hint">${c.hint}</div></div><div class="b-pct" style="color:${c.color}">${c.pct}%</div></div>
   <div class="track"><div class="fill" style="width:${p}%;background:${c.color}"></div></div>
-  <div class="nums"><span>Budget ${fmt(b)}</span><span>Used ${fmt(u)}</span><span class="left ${left<0?"over":""}">${left<0?"Over by "+fmt(-left):fmt(left)+" left"}</span></div></div>`}).join("");
+  <div class="nums"><span>Budget ${fmt(b)}</span><span>Used ${fmt(u)}</span><span class="left ${left<0?"over":""}">${left<0?"Over by "+fmt(-left):fmt(left)+" left"}</span></div>
+  <span class="bank-name">Deposit ${fmt(b)} to: ${esc(bankName(assigned))}</span>
+  <select class="bucket-bank" data-bucket="${c.id}" aria-label="Bank for ${c.name}">${bankOptions}</select></div>`}).join("");
  const es=[...m.entries].sort((a,b)=>b.t-a.t);
  $("list").innerHTML=es.length?es.map(e=>{const c=CATS.find(x=>x.id===e.cat);
-  return `<div class="entry"><span class="dot" style="background:${c.color}"></span><div class="e-main">${c.name}<small>${esc(e.note||"")} ${new Date(e.t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small></div><span class="e-amt">${fmt(e.amt)}</span><button class="x" data-id="${e.t}" aria-label="Delete entry">×</button></div>`}).join(""):'<div class="empty">No entries yet. Add your first one above.</div>';
+  const destination=bankName(S.bucketBanks[e.cat]);
+  return `<div class="entry"><span class="dot" style="background:${c.color}"></span><div class="e-main">${c.name}<small>${esc(e.note||"No note")} · ${esc(destination)} · ${new Date(e.t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small></div><span class="e-amt">${fmt(e.amt)}</span><button class="x" data-id="${e.t}" aria-label="Delete entry">×</button></div>`}).join(""):"<div class=\"empty\">No entries yet. Add your first one above.</div>";
+ renderBanks();
 }
-function setMonth(){$("month").value=cur;$("income").value=M().income||"";render()}
+function setMonth(){ $("month").value=cur;$("income").value=M().income||"";render() }
 $("cat").innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name} (${c.pct}%)</option>`).join("");
 $("month").addEventListener("change",e=>{if(e.target.value){cur=e.target.value;setMonth()}});
 $("income").addEventListener("input",e=>{M().income=Math.max(0,parseFloat(e.target.value)||0);save();render()});
+$("addBank").addEventListener("click",()=>{
+ const name=$("bankName").value.trim();
+ if(!name){$("bankName").focus();return}
+ S.banks.push({id:"bank-"+Date.now(),name});
+ $("bankName").value="";save();render();
+});
+$("bankName").addEventListener("keydown",e=>{if(e.key==="Enter")$("addBank").click()});
+$("bankList").addEventListener("click",e=>{
+ const id=e.target.dataset.deleteBank;if(!id)return;
+ S.banks=S.banks.filter(b=>b.id!==id);
+ CATS.forEach(c=>{if(S.bucketBanks[c.id]===id)delete S.bucketBanks[c.id]});
+ save();render();
+});
+$("buckets").addEventListener("change",e=>{
+ const bucket=e.target.dataset.bucket;if(!bucket)return;
+ if(e.target.value)S.bucketBanks[bucket]=e.target.value;else delete S.bucketBanks[bucket];
+ save();render();
+});
 $("addBtn").addEventListener("click",()=>{
  const a=parseFloat($("amt").value);
- if(!(a>0)){$("amt").focus();return}
+ if(!(a>0)){ $("amt").focus();return }
  M().entries.push({t:Date.now(),cat:$("cat").value,amt:a,note:$("note").value.trim()});
  $("amt").value="";$("note").value="";save();render();
 });
