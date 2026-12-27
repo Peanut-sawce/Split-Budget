@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Split Budget</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14342d">
+<meta name="theme-color" content="#101a18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Split Budget">
@@ -13,88 +13,107 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#eef3f1;--card:#fff;--ink:#12251f;--mute:#5d716a;--line:#d6e0dc;--hd:#14342d;
---c1:#2f7d6d;--c2:#e0902b;--c3:#c4463a;--c4:#3b72b8;--c5:#7a5bb5;box-sizing:border-box}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a17;--card:#16262f;--card:#162621;--ink:#e6f0ec;--mute:#93a9a1;--line:#27403a;--hd:#0a1311}}
+:root{color-scheme:dark;--bg:#101a18;--surface:#172522;--surface-2:#1d302b;--ink:#eff7f3;--mute:#91aaa1;--line:#2b443d;--green:#57c6a5;--lime:#d8e879;--orange:#f0ad55;--red:#f07868;--blue:#77b7e5;--violet:#b4a0ed;box-sizing:border-box}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
-header{background:var(--hd);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 18px}
-.wrap{max-width:720px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:1.25rem;margin:0;letter-spacing:.2px}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+header{background:#121f1c;border-bottom:1px solid var(--line);color:var(--ink);padding:calc(env(safe-area-inset-top,0px) + 24px) 24px 22px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--green);color:#10231e;font-weight:850;font-size:.9rem}
+h1{font-size:1.2rem;margin:0;font-weight:700}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:.82rem}
+.header-tools{display:flex;align-items:stretch;gap:12px}
 input,select,button{font:inherit;color:inherit}
-input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
-header input{width:auto;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
-.income{margin-top:14px}
-.income label{font-size:.85rem;opacity:.8;display:block;margin-bottom:4px}
-.income input{font-size:1.6rem;font-weight:700;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.4);border-radius:0;color:#fff;padding:4px 0}
-.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;margin-top:16px;background:rgba(255,255,255,.15);gap:2px}
-.seg{position:relative;height:100%;background:rgba(255,255,255,.12)}
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;min-height:44px}
+.header-tools input{width:160px;align-self:flex-start}
+.remaining-card{min-width:238px;padding:10px 16px;border:1px solid #416458;border-radius:10px;background:var(--surface-2)}
+.remaining-label,.remaining-foot{display:block;color:var(--mute);font-size:.75rem}
+.remaining-card strong{display:block;color:var(--lime);font-size:1.35rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.remaining-card.negative strong{color:var(--red)}
+.income{display:grid;grid-template-columns:minmax(230px,340px) 1fr;align-items:end;gap:24px;margin-top:24px}
+.income label{display:block;color:var(--mute);font-size:.8rem;margin-bottom:6px}
+.income input{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;background:transparent;border:0;border-bottom:1px solid #58736a;border-radius:0;color:var(--ink);padding:6px 0}
+.allocation{min-width:0}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#293b36;gap:3px}
+.seg{position:relative;height:100%;background:#293b36;min-width:2px}
 .seg i{position:absolute;inset:0 auto 0 0;display:block}
-.legend{display:flex;justify-content:space-between;font-size:.75rem;margin-top:6px;opacity:.85}
-main{padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.legend{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:.7rem;margin-top:7px}
+main{padding:24px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}
+h2{font-size:.95rem;margin:0;font-weight:650}
+.section-head p{margin:0;color:var(--mute);font-size:.78rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
 .b-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.b-name{font-weight:700}.b-hint{font-size:.8rem;color:var(--mute)}
-.b-pct{font-weight:700;font-size:.9rem}
-.track{height:10px;border-radius:5px;background:var(--line);margin:10px 0 6px;overflow:hidden}
-.fill{height:100%;border-radius:5px;transition:width .3s}
-.nums{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);font-variant-numeric:tabular-nums}
-.left.over{color:var(--c3);font-weight:700}
-h2{font-size:1rem;margin:20px 0 8px}
+.b-name{font-weight:700}.b-hint{font-size:.78rem;color:var(--mute)}
+.b-pct{font-weight:700;font-size:.88rem}
+.track{height:7px;border-radius:4px;background:#293b36;margin:12px 0 9px;overflow:hidden}
+.fill{height:100%;border-radius:4px;transition:width .3s}
+.nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;color:var(--mute);font-size:.75rem;font-variant-numeric:tabular-nums}
+.nums span:nth-child(2){text-align:center}.nums span:nth-child(3){text-align:right}
+.left.over{color:var(--red);font-weight:700}
+.bucket-bank{margin-top:10px;font-size:.82rem}
+.bank-name{display:block;font-size:.77rem;color:var(--mute);margin-top:9px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:24px;align-items:start}
+#buckets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .row{display:grid;gap:8px;grid-template-columns:1fr 1fr}
 .row .full{grid-column:1/-1}
-button{border:0;border-radius:10px;padding:12px;min-height:44px;font-weight:700;cursor:pointer}
-.add{background:var(--c1);color:#fff;grid-column:1/-1}
+button{border:0;border-radius:8px;padding:10px 12px;min-height:44px;font-weight:650;cursor:pointer}
+.add{background:var(--green);color:#10231e;grid-column:1/-1}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:400}
 .entry{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .entry:last-child{border:0}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
 .e-main{flex:1;min-width:0}.e-main small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.e-amt{font-variant-numeric:tabular-nums;font-weight:700}
-.x{background:none;color:var(--mute);padding:6px 10px;min-height:44px;font-size:1.2rem}
-.empty{color:var(--mute);text-align:center;padding:14px 0}
-.foot{display:flex;gap:8px;margin:16px 0 28px}.foot button{flex:1}
-.note{font-size:.8rem;color:var(--mute);text-align:center;margin-bottom:24px}
+.e-amt{font-variant-numeric:tabular-nums;font-weight:700;font-size:.85rem}
+.x{background:none;color:var(--mute);padding:4px 8px;min-height:36px;font-size:1.15rem}
+.empty{color:var(--mute);text-align:center;padding:14px 0;font-size:.85rem}
+.foot{display:flex;gap:8px;margin:12px 0 18px}.foot button{flex:1}
+.note{font-size:.75rem;color:var(--mute);text-align:center;margin-bottom:24px}
 .bank-row{display:flex;gap:8px;align-items:center}
 .bank-row input{flex:1}
-.bank-row button{flex:none;width:44px;padding:8px;background:var(--c1);color:#fff}
+.bank-row button{flex:none;width:44px;padding:8px;background:var(--green);color:#10231e;font-size:1.2rem}
 .bank-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.bank-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 12px;font-size:.85rem}
-.bank-chip button{border:0;background:transparent;color:var(--mute);min-height:32px;padding:4px 8px}
-.bank-name{display:block;font-size:.8rem;color:var(--mute);margin-top:7px}
-.bucket-bank{width:100%;margin-top:10px;font-size:.85rem}
-:focus-visible{outline:3px solid var(--c4);outline-offset:2px}
+.bank-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:4px 7px 4px 10px;font-size:.8rem;color:#c5d8d0}
+.bank-chip button{border:0;background:transparent;color:var(--mute);min-height:30px;padding:3px 7px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:760px){header{padding-left:16px;padding-right:16px}main{padding:20px 16px}.top{flex-direction:column}.header-tools{width:100%;justify-content:space-between}.remaining-card{flex:1}.income{grid-template-columns:1fr;gap:14px}.dashboard-grid{grid-template-columns:1fr}#buckets{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.header-tools{flex-wrap:wrap}.header-tools input{width:100%}.remaining-card{min-width:0}.remaining-card strong{font-size:1.18rem}#buckets{grid-template-columns:1fr}.nums{font-size:.72rem}.card{padding:13px}.legend{font-size:.62rem}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>Split Budget</h1><input type="month" id="month" aria-label="Month"></div>
- <div class="income"><label for="income">Income this month (MWK)</label>
- <input id="income" type="number" inputmode="decimal" min="0" placeholder="0"></div>
- <div class="bar" id="bar" aria-hidden="true"></div>
- <div class="legend"><span>55 Essentials</span><span>5</span><span>10</span><span>15</span><span>15</span></div>
+ <div class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">SB</span><div><h1>Split Budget</h1><p>Personal budget planner</p></div></div>
+  <div class="header-tools"><input type="month" id="month" aria-label="Month"><div class="remaining-card" id="remainingCard" aria-live="polite"><span class="remaining-label">Total remaining</span><strong id="remaining">MWK 0</strong><span class="remaining-foot">from this month's income</span></div></div>
+ </div>
+ <div class="income"><div><label for="income">Monthly income (MWK)</label><input id="income" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+  <div class="allocation"><div class="bar" id="bar" aria-hidden="true"></div><div class="legend"><span>55% Essentials</span><span>5% Fun</span><span>10% Debt</span><span>15% Savings</span><span>15% Investment</span></div></div>
+ </div>
 </div></header>
 <main><div class="wrap">
- <h2>Bank accounts</h2>
+ <div class="dashboard-grid"><section>
+ <div class="section-head"><h2>Budget split</h2><p>Allocation by category and bank</p></div>
+ <div id="buckets"></div>
+ </section><aside>
+ <div class="section-head"><h2>Bank accounts</h2></div>
  <div class="card">
   <div class="bank-row"><input id="bankName" type="text" maxlength="40" placeholder="Bank name or account name"><button id="addBank" aria-label="Add bank account">+</button></div>
   <div class="bank-list" id="bankList"></div>
  </div>
- <h2>Budget split and bank</h2>
- <div id="buckets"></div>
- <h2>Add an entry</h2>
+ <div class="section-head"><h2>Add an entry</h2></div>
  <div class="card"><div class="row">
   <select id="cat" class="full" aria-label="Bucket"></select>
   <input id="amt" type="number" inputmode="decimal" min="0" placeholder="Amount (MWK)">
   <input id="note" type="text" placeholder="Note (optional)" maxlength="60">
   <button class="add" id="addBtn">Add entry</button>
  </div></div>
- <h2>This month’s entries</h2>
+ </aside></div>
+ <div class="section-head"><h2>This month’s entries</h2><p>Stored on this device</p></div>
  <div class="card" id="list"></div>
  <div class="foot"><button class="add" id="exportExcel">Export to Excel</button><button class="ghost" id="clear">Clear this month</button></div>
- <p class="note">Saved on this device. Works offline once installed.</p>
+ <p class="note">Your records stay on this device. Works offline once installed.</p>
 </div></main>
 <script>
 const CATS=[
@@ -123,6 +142,10 @@ function renderBanks(){
 }
 function render(){
  const m=M();
+ const totalSpent=m.entries.reduce((sum,e)=>sum+(Number(e.amt)||0),0);
+ const totalRemaining=(Number(m.income)||0)-totalSpent;
+ $("remaining").textContent=fmt(totalRemaining);
+ $("remainingCard").classList.toggle("negative",totalRemaining<0);
  $("bar").innerHTML=CATS.map(c=>{const b=m.income*c.pct/100,p=b>0?Math.min(100,used(c.id)/b*100):0;
   return `<div class="seg" style="flex:${c.pct}"><i style="width:${p}%;background:${c.color}"></i></div>`}).join("");
  $("buckets").innerHTML=CATS.map(c=>{
