@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Split Budget</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101a18">
+<meta name="theme-color" content="#eff0ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Split Budget">
@@ -81,22 +81,80 @@ button{border:0;border-radius:8px;padding:10px 12px;min-height:44px;font-weight:
 @media(max-width:760px){header{padding-left:16px;padding-right:16px}main{padding:20px 16px}.top{flex-direction:column}.header-tools{width:100%;justify-content:space-between}.remaining-card{flex:1}.income{grid-template-columns:1fr;gap:14px}.dashboard-grid{grid-template-columns:1fr}#buckets{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.header-tools{flex-wrap:wrap}.header-tools input{width:100%}.remaining-card{min-width:0}.remaining-card strong{font-size:1.18rem}#buckets{grid-template-columns:1fr}.nums{font-size:.72rem}.card{padding:13px}.legend{font-size:.62rem}}
 </style>
+<style>
+:root{color-scheme:light;--bg:#eff0ff;--surface:#fff;--ink:#191920;--mute:#747581;--line:#e1e2ed;--hd:#eff0ff;--c1:#17171d;--c2:#f6b13c;--c3:#ff6d61;--c4:#429cf2;--c5:#9371ed}
+body{background:var(--bg);color:var(--ink);font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
+header{background:var(--bg);color:var(--ink);border:0;padding:calc(env(safe-area-inset-top,0px) + 22px) 24px 12px}
+.wrap{max-width:1180px}
+.brand-mark{background:var(--c3);color:#fff;border-radius:14px}
+.brand-script{display:block;color:#4035a0;font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.45rem;font-weight:400;line-height:1}
+h1{font-size:1.35rem;line-height:1.12}
+.brand p{color:var(--mute);font-size:.77rem;margin:4px 0 0}
+.header-tools input,input,select{background:#fff;border-color:var(--line);color:var(--ink);border-radius:10px}
+main{padding:22px 24px 36px}
+.dashboard-grid{grid-template-columns:minmax(0,1.28fr) minmax(320px,.82fr);gap:22px}
+.section-head{margin-bottom:12px}
+h2{font-size:1rem;font-weight:750}
+.section-head p{color:var(--mute)}
+#buckets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#buckets .bucket-card{border-radius:13px;padding:13px;min-width:0}
+#buckets .bucket-card:nth-child(1){--bucket:#429cf2;background:#e8f4ff;border-color:#cfe8ff}
+#buckets .bucket-card:nth-child(2){--bucket:#ff6d61;background:#fff0ee;border-color:#ffdad5}
+#buckets .bucket-card:nth-child(3){--bucket:#19a982;background:#e6f8f2;border-color:#c8eddf}
+#buckets .bucket-card:nth-child(4){--bucket:#f0ad32;background:#fff5df;border-color:#f8e6b7}
+#buckets .bucket-card:nth-child(5){--bucket:#9270ec;background:#f0ecff;border-color:#ded5ff;grid-column:1/-1}
+.b-name{font-size:.88rem;font-weight:750}
+.b-hint{color:#676975;font-size:.72rem}
+.b-pct{display:grid;place-items:center;min-width:38px;height:30px;padding:0 8px;border-radius:9px;background:var(--bucket);color:#fff!important;font-size:.76rem}
+.track{height:6px;border-radius:4px;background:rgba(25,28,40,.11);margin:11px 0 8px}
+.bucket-card .fill{background:var(--bucket)!important}
+.nums{grid-template-columns:1fr 1fr;color:#565966;font-size:.68rem}
+.nums span:nth-child(2){text-align:right}
+.nums span:nth-child(3){grid-column:1/-1;text-align:left}
+.left.over{color:#d93632}
+.bank-name{color:#565966;font-size:.72rem;margin-top:8px}
+.bucket-bank{margin-top:7px;min-height:38px;padding:7px 9px;font-size:.76rem;background:rgba(255,255,255,.82)}
+.balance-card{background:#111116;border:0;border-radius:20px;color:#fff;padding:22px;margin-bottom:13px}
+.balance-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.remaining-label{display:block;color:#b5b5c1;font-size:.8rem}
+.remaining-foot{display:block;color:#b5b5c1;font-size:.7rem;margin-top:1px}
+.remaining-card strong{display:block;color:#eaff70;font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:10px 0 15px}
+.remaining-card.negative strong{color:#ff8075}
+.balance-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;border-top:1px solid #383841;padding-top:12px}
+.balance-stats span{display:block;color:#b5b5c1;font-size:.7rem}
+.balance-stats strong{display:block;color:#fff;font-size:.88rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:13px}
+.row{gap:8px}
+button{border-radius:9px;font-weight:700}
+.add{background:#17171d;color:#fff}
+.ghost{background:#fff;border-color:var(--line);color:var(--mute)}
+.bank-row input{background:#f8f8fc}
+.bank-row button{background:#ff6d61;color:#fff}
+.bank-chip{background:#f0efff;border-color:#e1defe;border-radius:8px;color:#38334f}
+.entry{border-color:var(--line)}
+.e-main small,.note,.empty{color:var(--mute)}
+.dot{border-radius:4px}
+:focus-visible{outline-color:#429cf2}
+@media(max-width:820px){header{padding-left:18px;padding-right:18px}main{padding:18px}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:540px){header{padding:calc(env(safe-area-inset-top,0px) + 18px) 14px 8px}main{padding:14px}.brand-mark{width:38px;height:38px}.brand-script{font-size:1.25rem}.dashboard-grid{gap:16px}.income{grid-template-columns:1fr;gap:13px}.income-panel{padding:13px}.legend{font-size:.58rem;gap:3px}.remaining-card strong{font-size:1.75rem}.balance-card{padding:18px}.section-head p{font-size:.68rem}}
+</style>
 </head>
 <body>
 <header><div class="wrap">
  <div class="top">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">SB</span><div><h1>Split Budget</h1><p>Personal budget planner</p></div></div>
-  <div class="header-tools"><input type="month" id="month" aria-label="Month"><div class="remaining-card" id="remainingCard" aria-live="polite"><span class="remaining-label">Total remaining</span><strong id="remaining">MWK 0</strong><span class="remaining-foot">from this month's income</span></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">SB</span><div><h1><span class="brand-script">Tracker</span>Budget</h1><p>Plan your month, one split at a time</p></div></div>
+    <div class="header-tools"><input type="month" id="month" aria-label="Month"></div>
  </div>
  <div class="income"><div><label for="income">Monthly income (MWK)</label><input id="income" type="number" inputmode="decimal" min="0" placeholder="0"></div>
   <div class="allocation"><div class="bar" id="bar" aria-hidden="true"></div><div class="legend"><span>55% Essentials</span><span>5% Fun</span><span>10% Debt</span><span>15% Savings</span><span>15% Investment</span></div></div>
  </div>
-</div></header>
+ </div></header>
 <main><div class="wrap">
  <div class="dashboard-grid"><section>
  <div class="section-head"><h2>Budget split</h2><p>Allocation by category and bank</p></div>
  <div id="buckets"></div>
  </section><aside>
+ <div class="remaining-card balance-card" id="remainingCard" aria-live="polite"><div class="balance-top"><span class="remaining-label">Left to spend</span><span aria-hidden="true">↗</span></div><strong id="remaining">MWK 0</strong><span class="remaining-foot">after recorded spending</span><div class="balance-stats"><div><span>Monthly income</span><strong id="summaryIncome">MWK 0</strong></div><div><span>Spent this month</span><strong id="summarySpent">MWK 0</strong></div></div></div>
  <div class="section-head"><h2>Bank accounts</h2></div>
  <div class="card">
   <div class="bank-row"><input id="bankName" type="text" maxlength="40" placeholder="Bank name or account name"><button id="addBank" aria-label="Add bank account">+</button></div>
@@ -145,6 +203,8 @@ function render(){
  const totalSpent=m.entries.reduce((sum,e)=>sum+(Number(e.amt)||0),0);
  const totalRemaining=(Number(m.income)||0)-totalSpent;
  $("remaining").textContent=fmt(totalRemaining);
+ $("summaryIncome").textContent=fmt(Number(m.income)||0);
+ $("summarySpent").textContent=fmt(totalSpent);
  $("remainingCard").classList.toggle("negative",totalRemaining<0);
  $("bar").innerHTML=CATS.map(c=>{const b=m.income*c.pct/100,p=b>0?Math.min(100,used(c.id)/b*100):0;
   return `<div class="seg" style="flex:${c.pct}"><i style="width:${p}%;background:${c.color}"></i></div>`}).join("");
@@ -152,7 +212,7 @@ function render(){
   const b=m.income*c.pct/100,u=used(c.id),left=b-u,p=b>0?Math.min(100,u/b*100):0;
   const assigned=S.bucketBanks[c.id];
   const bankOptions=`<option value="">Choose bank…</option>`+S.banks.map(bank=>`<option value="${esc(bank.id)}" ${assigned===bank.id?"selected":""}>${esc(bank.name)}</option>`).join("");
-  return `<div class="card"><div class="b-top"><div><div class="b-name">${c.name}</div><div class="b-hint">${c.hint}</div></div><div class="b-pct" style="color:${c.color}">${c.pct}%</div></div>
+    return `<div class="card bucket-card"><div class="b-top"><div><div class="b-name">${c.name}</div><div class="b-hint">${c.hint}</div></div><div class="b-pct" style="color:${c.color}">${c.pct}%</div></div>
   <div class="track"><div class="fill" style="width:${p}%;background:${c.color}"></div></div>
   <div class="nums"><span>Budget ${fmt(b)}</span><span>Used ${fmt(u)}</span><span class="left ${left<0?"over":""}">${left<0?"Over by "+fmt(-left):fmt(left)+" left"}</span></div>
   <span class="bank-name">Deposit ${fmt(b)} to: ${esc(bankName(assigned))}</span>
