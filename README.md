@@ -12,9 +12,11 @@ Open `http://localhost:4173`.
 
 1. Push this folder to GitHub/GitLab/Bitbucket.
 2. In Render, choose **New > Blueprint** and select the repository.
-3. Render will use `render.yaml` to publish the static PWA.
+3. Render will use `render.yaml` to build and start the lightweight Node static-file server.
 
-Or create a **Static Site** manually:
+For an existing Node web service, use `yarn` as the build command and `yarn start` as the start command.
+
+Alternatively, create a **Static Site** manually:
 - Build command: leave empty
 - Publish directory: `.`
 
