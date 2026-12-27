@@ -223,7 +223,14 @@ $("clear").addEventListener("click",()=>{
  else{$("clear").dataset.sure=1;$("clear").textContent="Tap again to confirm";setTimeout(()=>{$("clear").textContent="Clear this month";delete $("clear").dataset.sure},3000)}
 });
 setMonth();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>{
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(window.__serviceWorkerRefresh)return;
+  window.__serviceWorkerRefresh=true;
+  window.location.reload();
+ });
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+});
 </script>
 </body>
 </html>
