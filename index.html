@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Split Budget</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14342d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Split Budget">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#12251f;--mute:#5d716a;--line:#d6e0dc;--hd:#14342d;
+--c1:#2f7d6d;--c2:#e0902b;--c3:#c4463a;--c4:#3b72b8;--c5:#7a5bb5;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a17;--card:#16262f;--card:#162621;--ink:#e6f0ec;--mute:#93a9a1;--line:#27403a;--hd:#0a1311}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+header{background:var(--hd);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 18px}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.25rem;margin:0;letter-spacing:.2px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+header input{width:auto;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.income{margin-top:14px}
+.income label{font-size:.85rem;opacity:.8;display:block;margin-bottom:4px}
+.income input{font-size:1.6rem;font-weight:700;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.4);border-radius:0;color:#fff;padding:4px 0}
+.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;margin-top:16px;background:rgba(255,255,255,.15);gap:2px}
+.seg{position:relative;height:100%;background:rgba(255,255,255,.12)}
+.seg i{position:absolute;inset:0 auto 0 0;display:block}
+.legend{display:flex;justify-content:space-between;font-size:.75rem;margin-top:6px;opacity:.85}
+main{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.b-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.b-name{font-weight:700}.b-hint{font-size:.8rem;color:var(--mute)}
+.b-pct{font-weight:700;font-size:.9rem}
+.track{height:10px;border-radius:5px;background:var(--line);margin:10px 0 6px;overflow:hidden}
+.fill{height:100%;border-radius:5px;transition:width .3s}
+.nums{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.left.over{color:var(--c3);font-weight:700}
+h2{font-size:1rem;margin:20px 0 8px}
+.row{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.row .full{grid-column:1/-1}
+button{border:0;border-radius:10px;padding:12px;min-height:44px;font-weight:700;cursor:pointer}
+.add{background:var(--c1);color:#fff;grid-column:1/-1}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:400}
+.entry{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.e-main{flex:1;min-width:0}.e-main small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.e-amt{font-variant-numeric:tabular-nums;font-weight:700}
+.x{background:none;color:var(--mute);padding:6px 10px;min-height:44px;font-size:1.2rem}
+.empty{color:var(--mute);text-align:center;padding:14px 0}
+.foot{display:flex;gap:8px;margin:16px 0 28px}.foot button{flex:1}
+.note{font-size:.8rem;color:var(--mute);text-align:center;margin-bottom:24px}
+:focus-visible{outline:3px solid var(--c4);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><h1>Split Budget</h1><input type="month" id="month" aria-label="Month"></div>
+ <div class="income"><label for="income">Income this month (MWK)</label>
+ <input id="income" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+ <div class="bar" id="bar" aria-hidden="true"></div>
+ <div class="legend"><span>55 Essentials</span><span>5</span><span>10</span><span>15</span><span>15</span></div>
+</div></header>
+<main><div class="wrap">
+ <div id="buckets"></div>
+ <h2>Add an entry</h2>
+ <div class="card"><div class="row">
+  <select id="cat" class="full" aria-label="Bucket"></select>
+  <input id="amt" type="number" inputmode="decimal" min="0" placeholder="Amount (MWK)">
+  <input id="note" type="text" placeholder="Note (optional)" maxlength="60">
+  <button class="add" id="addBtn">Add entry</button>
+ </div></div>
+ <h2>This month’s entries</h2>
+ <div class="card" id="list"></div>
+ <div class="foot"><button class="ghost" id="clear">Clear this month</button></div>
+ <p class="note">Saved on this device. Works offline once installed.</p>
+</div></main>
+<script>
+const CATS=[
+ {id:"ess",name:"Everyday essentials",hint:"Food, rent, transport, bills",pct:55,color:"#2f7d6d"},
+ {id:"fun",name:"Fun",hint:"Outings, treats, hobbies",pct:5,color:"#e0902b"},
+ {id:"debt",name:"Debt repayment",hint:"Loans and anything owed",pct:10,color:"#c4463a"},
+ {id:"emg",name:"Emergency savings",hint:"Rainy-day fund",pct:15,color:"#3b72b8"},
+ {id:"inv",name:"Long-term investment",hint:"Future wealth and goals",pct:15,color:"#7a5bb5"}];
+const KEY="split-budget-v1";
+let S={months:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+const $=id=>document.getElementById(id);
+const nowKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+let cur=nowKey();
+const M=()=>S.months[cur]||(S.months[cur]={income:0,entries:[]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=n=>"MWK "+Math.round(n).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function used(id){return M().entries.filter(e=>e.cat===id).reduce((a,e)=>a+e.amt,0)}
+function render(){
+ const m=M();
+ $("bar").innerHTML=CATS.map(c=>{const b=m.income*c.pct/100,p=b>0?Math.min(100,used(c.id)/b*100):0;
+  return `<div class="seg" style="flex:${c.pct}"><i style="width:${p}%;background:${c.color}"></i></div>`}).join("");
+ $("buckets").innerHTML=CATS.map(c=>{
+  const b=m.income*c.pct/100,u=used(c.id),left=b-u,p=b>0?Math.min(100,u/b*100):0;
+  return `<div class="card"><div class="b-top"><div><div class="b-name">${c.name}</div><div class="b-hint">${c.hint}</div></div><div class="b-pct" style="color:${c.color}">${c.pct}%</div></div>
+  <div class="track"><div class="fill" style="width:${p}%;background:${c.color}"></div></div>
+  <div class="nums"><span>Budget ${fmt(b)}</span><span>Used ${fmt(u)}</span><span class="left ${left<0?"over":""}">${left<0?"Over by "+fmt(-left):fmt(left)+" left"}</span></div></div>`}).join("");
+ const es=[...m.entries].sort((a,b)=>b.t-a.t);
+ $("list").innerHTML=es.length?es.map(e=>{const c=CATS.find(x=>x.id===e.cat);
+  return `<div class="entry"><span class="dot" style="background:${c.color}"></span><div class="e-main">${c.name}<small>${esc(e.note||"")} ${new Date(e.t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small></div><span class="e-amt">${fmt(e.amt)}</span><button class="x" data-id="${e.t}" aria-label="Delete entry">×</button></div>`}).join(""):'<div class="empty">No entries yet. Add your first one above.</div>';
+}
+function setMonth(){$("month").value=cur;$("income").value=M().income||"";render()}
+$("cat").innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name} (${c.pct}%)</option>`).join("");
+$("month").addEventListener("change",e=>{if(e.target.value){cur=e.target.value;setMonth()}});
+$("income").addEventListener("input",e=>{M().income=Math.max(0,parseFloat(e.target.value)||0);save();render()});
+$("addBtn").addEventListener("click",()=>{
+ const a=parseFloat($("amt").value);
+ if(!(a>0)){$("amt").focus();return}
+ M().entries.push({t:Date.now(),cat:$("cat").value,amt:a,note:$("note").value.trim()});
+ $("amt").value="";$("note").value="";save();render();
+});
+$("list").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;
+ if(id){M().entries=M().entries.filter(x=>String(x.t)!==id);save();render()}});
+$("clear").addEventListener("click",()=>{
+ if($("clear").dataset.sure){delete S.months[cur];save();$("clear").textContent="Clear this month";delete $("clear").dataset.sure;setMonth()}
+ else{$("clear").dataset.sure=1;$("clear").textContent="Tap again to confirm";setTimeout(()=>{$("clear").textContent="Clear this month";delete $("clear").dataset.sure},3000)}
+});
+setMonth();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

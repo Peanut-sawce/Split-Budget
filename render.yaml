@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: split-budget
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
