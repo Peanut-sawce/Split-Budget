@@ -93,7 +93,7 @@ button{border:0;border-radius:10px;padding:12px;min-height:44px;font-weight:700;
  </div></div>
  <h2>This month’s entries</h2>
  <div class="card" id="list"></div>
- <div class="foot"><button class="ghost" id="clear">Clear this month</button></div>
+ <div class="foot"><button class="add" id="exportExcel">Export to Excel</button><button class="ghost" id="clear">Clear this month</button></div>
  <p class="note">Saved on this device. Works offline once installed.</p>
 </div></main>
 <script>
@@ -103,10 +103,10 @@ const CATS=[
  {id:"debt",name:"Debt repayment",hint:"Loans and anything owed",pct:10,color:"#c4463a"},
  {id:"emg",name:"Emergency savings",hint:"Rainy-day fund",pct:15,color:"#3b72b8"},
  {id:"inv",name:"Long-term investment",hint:"Future wealth and goals",pct:15,color:"#7a5bb5"}];
-const KEY="split-budget-v2";
+const KEY="split-budget-v3";
 let S={banks:[],bucketBanks:{},months:{}};
 try{
- const r=localStorage.getItem(KEY)||localStorage.getItem("split-budget-v1");
+ const r=localStorage.getItem(KEY)||localStorage.getItem("split-budget-v2")||localStorage.getItem("split-budget-v1");
  if(r){const saved=JSON.parse(r);S={banks:saved.banks||[],bucketBanks:saved.bucketBanks||{},months:saved.months||{}}}
 }catch(e){}
 const $=id=>document.getElementById(id);
@@ -140,6 +140,30 @@ function render(){
   return `<div class="entry"><span class="dot" style="background:${c.color}"></span><div class="e-main">${c.name}<small>${esc(e.note||"No note")} · ${esc(destination)} · ${new Date(e.t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small></div><span class="e-amt">${fmt(e.amt)}</span><button class="x" data-id="${e.t}" aria-label="Delete entry">×</button></div>`}).join(""):"<div class=\"empty\">No entries yet. Add your first one above.</div>";
  renderBanks();
 }
+function xmlValue(value){return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
+function excelRow(values){return "<Row>"+values.map(value=>{const numeric=typeof value==="number";return `<Cell><Data ss:Type="${numeric?"Number":"String"}">${xmlValue(numeric?value:String(value))}</Data></Cell>`}).join("")+"</Row>"}
+function excelSheet(name,rows){return `<Worksheet ss:Name="${xmlValue(name)}"><Table>${rows.map(excelRow).join("")}</Table></Worksheet>`}
+function exportExcel(){
+ const bankRows=[["Bank name","Bank ID"]];S.banks.forEach(b=>bankRows.push([b.name,b.id]));
+ const entryRows=[["Month","Date","Category","Bank","Amount (MWK)","Note"]];
+ const summaryRows=[["Month","Income (MWK)","Category","Percentage","Budget (MWK)","Spent (MWK)","Remaining (MWK)","Bank"]];
+ Object.keys(S.months).sort().forEach(month=>{
+  const m=S.months[month];
+  CATS.forEach(c=>{
+   const budget=(m.income||0)*c.pct/100;
+   const spent=(m.entries||[]).filter(e=>e.cat===c.id).reduce((sum,e)=>sum+(Number(e.amt)||0),0);
+   summaryRows.push([month,Number(m.income)||0,c.name,c.pct,budget,spent,budget-spent,bankName(S.bucketBanks[c.id])]);
+  });
+  (m.entries||[]).slice().sort((a,b)=>a.t-b.t).forEach(e=>{
+   const cat=CATS.find(c=>c.id===e.cat);
+   entryRows.push([month,new Date(e.t).toISOString().slice(0,10),cat?cat.name:e.cat,bankName(S.bucketBanks[e.cat]),Number(e.amt)||0,e.note||""]);
+  });
+ });
+ const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${excelSheet("Entries",entryRows)}${excelSheet("Monthly Summary",summaryRows)}${excelSheet("Banks",bankRows)}</Workbook>`;
+ const blob=new Blob(["\ufeff",xml],{type:"application/vnd.ms-excel;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");link.href=url;link.download="split-budget-records.xls";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function setMonth(){ $("month").value=cur;$("income").value=M().income||"";render() }
 $("cat").innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name} (${c.pct}%)</option>`).join("");
 $("month").addEventListener("change",e=>{if(e.target.value){cur=e.target.value;setMonth()}});
@@ -170,8 +194,9 @@ $("addBtn").addEventListener("click",()=>{
 });
 $("list").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.id;
  if(id){M().entries=M().entries.filter(x=>String(x.t)!==id);save();render()}});
+$("exportExcel").addEventListener("click",exportExcel);
 $("clear").addEventListener("click",()=>{
- if($("clear").dataset.sure){delete S.months[cur];save();$("clear").textContent="Clear this month";delete $("clear").dataset.sure;setMonth()}
+ if($("clear").dataset.sure){M().entries=[];save();$("clear").textContent="Clear this month";delete $("clear").dataset.sure;setMonth()}
  else{$("clear").dataset.sure=1;$("clear").textContent="Tap again to confirm";setTimeout(()=>{$("clear").textContent="Clear this month";delete $("clear").dataset.sure},3000)}
 });
 setMonth();
